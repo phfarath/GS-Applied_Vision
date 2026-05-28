@@ -26,6 +26,8 @@ Situational Awareness*.
 acv_debris_detection_keras.ipynb   # notebook principal (2 CNNs do zero, avaliação, bônus) — executado
 RELATORIO.md                       # relatório completo
 app.py                             # demo Streamlit (carrega cnn_b_debris.keras)
+cnn_b_debris.keras                 # CNN-B treinada (sintético) — pronta para a demo
+meta.txt                           # normalização da demo: MEAN,STD,SIZE
 requirements.txt                   # tensorflow, streamlit, pillow, numpy
 script.py                          # utilitário que gerou spotgeo_real/ a partir de train/
 spotgeo_real/                      # 24 frames reais (sonda de domain shift, §5.1)
@@ -42,7 +44,7 @@ train_anno.json                    # anotações oficiais do SpotGEO (usadas no 
    confusão, OOD) e salvam `cnn_b_debris.keras` + `meta.txt`. A **seção 17 (bônus)** treina no dado
    real e requer `train/` + `train_anno.json` no runtime.
 
-2. **Demo** (após gerar `cnn_b_debris.keras` + `meta.txt`):
+2. **Demo** (`cnn_b_debris.keras` + `meta.txt` já incluídos no repo):
    ```bash
    pip install -r requirements.txt
    streamlit run app.py

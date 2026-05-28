@@ -15,8 +15,6 @@ test/
 
 # Artefatos de execução / scratch
 _run_results.txt
+_meta_calc.py
+*.bak
 *.log
-
-# Modelo treinado (gerar rodando o notebook — célula 13)
-cnn_b_debris.keras
-meta.txt
