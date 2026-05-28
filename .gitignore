@@ -1,0 +1,22 @@
+# Ambiente Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pip-tmp/
+
+# macOS
+.DS_Store
+
+# Datasets grandes do SpotGEO/ESA (baixar separadamente — ver README)
+train/
+test/
+
+# Artefatos de execução / scratch
+_run_results.txt
+*.log
+
+# Modelo treinado (gerar rodando o notebook — célula 13)
+cnn_b_debris.keras
+meta.txt
