@@ -1,7 +1,7 @@
 # Detecção de Detritos Espaciais como Classificação de Imagens
 ### ACV — Applied Computer Vision · Global Solution 2026/1 (Indústria Espacial)
 
-> **Integrantes:** [PREENCHER: Nome — RM] · [PREENCHER: Nome — RM]
+> **Integrantes:** Pedro Farath — RM98608 · Lucca Vilaça — RM551538 · João Victor — RM550453 · Juliana Maita — RM99224 · Luana Cabezaolias — RM99320
 > **Repositório:** [PREENCHER: link do GitHub público]
 > **Vídeo (≤3 min):** [PREENCHER: link do YouTube]
 
@@ -21,6 +21,11 @@ pág. 10: *classificação de imagens*, *CNN do zero*, *≥2 arquiteturas*, *acu
 - **`objeto presente` (classe 1):** há ao menos um detrito/satélite no campo.
 
 Não é detecção com caixas delimitadoras — é uma decisão por frame.
+
+**Conexão com os ODS:** o monitoramento de detritos é infraestrutura crítica para a sustentabilidade
+do espaço — alinha-se ao **ODS 9** (indústria, inovação e infraestrutura: proteger a infraestrutura
+orbital de satélites) e ao **ODS 13** (ação climática: a constelação de satélites de observação da
+Terra, essencial ao monitoramento climático, depende de uma órbita segura e livre de colisões).
 
 **Física do SpotGEO (motiva o desenho do dado):** a câmera fixa expõe por ~40 s. Nesse intervalo,
 as **estrelas** se movem no referencial inercial e aparecem como **rastros** (linhas); um **objeto
@@ -234,8 +239,9 @@ streamlit run app.py
 ```
 
 **Estrutura de entrega (checklist edital, pág. 11–12):**
-- [ ] `acv_debris_detection_keras.ipynb`
-- [ ] `cnn_b_debris.keras` + `meta.txt`
-- [ ] `app.py` + `requirements.txt`
-- [ ] `README.md` / este relatório
-- [ ] Vídeo ≤3 min (YouTube) + GitHub público
+- [x] `acv_debris_detection_keras.ipynb` (notebook executado)
+- [x] `cnn_b_debris.keras` + `meta.txt` (pesos do melhor modelo)
+- [x] `app.py` + `requirements.txt` (demo Streamlit — verificada)
+- [x] `README.md` / este relatório (com nomes + RM dos integrantes)
+- [x] GitHub público: https://github.com/phfarath/GS-Applied_Vision
+- [ ] Vídeo ≤3 min (YouTube) — **pendente** (gravar e colar o link na linha 6)
