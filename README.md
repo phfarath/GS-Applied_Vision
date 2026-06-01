@@ -56,6 +56,11 @@ train_anno.json                    # anotações oficiais do SpotGEO (usadas no 
    pip install -r requirements.txt
    streamlit run app.py
    ```
+   A demo tem botões **"Gerar exemplo COM objeto / LIMPO"** que criam um frame **sintético** ao vivo
+   (o domínio do modelo) e mostram a classificação — é a forma de ver o modelo acertando. Também aceita
+   upload de frames próprios. **Importante:** frames **reais** do SpotGEO (ex.: `spotgeo_real/`) tendem a
+   `limpo` por *domain shift* (objeto real tem SNR~1, quase invisível num frame único — ver §5.1 do
+   RELATORIO); isso é esperado, não é falha. Amostras sintéticas prontas em `demo_samples/`.
 
 ## Dados
 
