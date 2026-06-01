@@ -20,27 +20,29 @@ por satélite depende de uma órbita segura).
 
 | Métrica | CNN-A (baseline) | CNN-B (melhorada) |
 |---|---|---|
-| Acurácia teste (in-distribution) | **0.995** | **0.997** |
-| Generalização (OOD moderado) | 0.688 | **0.902** |
+| Acurácia teste (in-distribution) | **0.997** | **1.000** |
+| Generalização (OOD moderado) | 0.751 | **0.830** |
 
 - Ambas superam o limiar de 88% do edital com folga.
-- A CNN-B (BatchNorm + Dropout + L2 + GlobalMaxPooling) **generaliza muito melhor sob deslocamento
-  de distribuição**.
-- **Bônus (treino no dado real do SpotGEO):** acurácia **0.698** single-frame (baseline 0.50) —
-  o teto físico de um classificador de frame único, cujo sinal discriminante real é temporal.
+- O `1.000` da CNN-B é **saturação da tarefa** (classes sintéticas separáveis), **não overfit**
+  (treino, validação e teste coincidem em ~1.0). Por isso a comparação decisiva é o **OOD**.
+- A CNN-B (BatchNorm + Dropout + L2 + GlobalMaxPooling) **generaliza melhor sob deslocamento de
+  distribuição** (0.830 vs 0.751) — é onde a regularização se prova; in-distribution ambas saturam.
+- **Validação no real (`spotgeo_real/`):** o modelo sintético cai para ~0.50 nos frames reais
+  (*domain shift*, SNR~1) — documentado como limitação física, não bug.
 
 ## Estrutura
 
 ```
-acv_debris_detection_keras.ipynb   # notebook principal (2 CNNs do zero, avaliação, bônus) — executado
+acv_debris_detection_keras.ipynb   # notebook principal (2 CNNs do zero, avaliação) — executado
 RELATORIO.md                       # relatório completo
 app.py                             # demo Streamlit (carrega cnn_b_debris.keras)
 cnn_b_debris.keras                 # CNN-B treinada (sintético) — pronta para a demo
 meta.txt                           # normalização da demo: MEAN,STD,SIZE
-requirements.txt                   # tensorflow, streamlit, pillow, numpy
+requirements.txt                   # tensorflow-cpu, streamlit, pillow, numpy
 script.py                          # utilitário que gerou spotgeo_real/ a partir de train/
 spotgeo_real/                      # 24 frames reais (sonda de domain shift, §5.1)
-train_anno.json                    # anotações oficiais do SpotGEO (usadas no bônus)
+demo_samples/                      # frames sintéticos prontos para testar a demo
 ```
 
 ## Como rodar
@@ -49,9 +51,9 @@ train_anno.json                    # anotações oficiais do SpotGEO (usadas no 
    ```
    acv_debris_detection_keras.ipynb
    ```
-   As células 1–13 geram o dado sintético, treinam CNN-A e CNN-B, avaliam (acurácia, matriz de
-   confusão, OOD) e salvam `cnn_b_debris.keras` + `meta.txt`. A **seção 17 (bônus)** treina no dado
-   real e requer `train/` + `train_anno.json` no runtime.
+   As seções 1–13 geram o dado sintético, treinam CNN-A e CNN-B, avaliam (acurácia, matriz de
+   confusão, OOD), fazem a sonda de domain shift e salvam `cnn_b_debris.keras` + `meta.txt`. A
+   primeira célula (setup) baixa `spotgeo_real/` do GitHub se o runtime do Colab não o tiver.
 
 2. **Demo** (`cnn_b_debris.keras` + `meta.txt` já incluídos no repo):
    ```bash
@@ -66,7 +68,6 @@ train_anno.json                    # anotações oficiais do SpotGEO (usadas no 
 
 ## Dados
 
-Os diretórios completos do SpotGEO (`train/`, `test/`) **não estão versionados** (vários GB) — baixe
-do desafio oficial [SpotGEO/ESA](https://kelvins.esa.int/spot-the-geo-satellites/) e coloque em
-`train/` e `test/`. O subconjunto `spotgeo_real/` (24 frames) e o `train_anno.json` já estão incluídos
-para reprodutibilidade das seções de validação.
+O treino usa frames **sintéticos** gerados pelo próprio notebook (não requer download). Para a sonda
+de domain shift, o subconjunto `spotgeo_real/` (24 frames reais do desafio
+[SpotGEO/ESA](https://kelvins.esa.int/spot-the-geo-satellites/)) já está versionado no repositório.

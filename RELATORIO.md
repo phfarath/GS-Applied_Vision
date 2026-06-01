@@ -54,12 +54,10 @@ Geramos os frames proceduralmente (`make_frame`), o que dá controle total de vo
 - Volumes: **2500 treino / 600 validação / 600 teste**, 64×64, 1 canal, balanço 50/50, seeds
   distintas por split (sem vazamento).
 
-### 2.2 Real (SpotGEO/ESA — validação e bônus)
+### 2.2 Real (SpotGEO/ESA — validação)
 - `spotgeo_real/`: 24 frames reais (12 `obj` + 12 `clean`) extraídos do dataset oficial, usados na
-  **sonda de domain shift**.
-- `train/` (1280 sequências × 5 frames = **6400 frames**) + `train_anno.json` (anotações oficiais):
-  usados na **seção bônus**, treinando um classificador diretamente no dado real
-  (`label = num_objects > 0`).
+  **sonda de domain shift** (§5.1). Estão versionados no repositório; o notebook os baixa
+  automaticamente no Colab caso o runtime não os tenha.
 
 ---
 
@@ -98,81 +96,75 @@ foi validada empiricamente (ver §6).
 
 | Modelo | Acurácia (teste sintético) | Atende edital (≥88%)? |
 |---|---|---|
-| CNN-A | **0.995** | ✅ |
-| CNN-B | **0.997** | ✅ |
+| CNN-A | **0.997** | ✅ |
+| CNN-B | **1.000** | ✅ |
 
 Ambas superam o limiar de 88% com folga.
 
-### 4.2 Matriz de confusão (CNN-B)
+> **Sobre o 1.000 da CNN-B (não é overfit):** o treino mostra `train_acc ≈ val_acc ≈ test_acc ≈ 1.0`
+> com `val_loss` baixa e **estável** (sem divergência treino↔validação). Overfit teria o oposto —
+> `val_loss` subindo e teste abaixo do treino. O que ocorre é **saturação**: a tarefa
+> in-distribution é bem-posta (classes sintéticas separáveis), então as duas redes a resolvem quase
+> perfeitamente. Por isso a comparação que **importa** não é a in-distribution (ambas saturam), e sim
+> a robustez sob deslocamento de distribuição (§4.3), onde as redes se separam de verdade.
+
+### 4.2 Matriz de confusão
 Conjunto de teste: 600 frames (300 `limpo` + 300 `objeto`).
+
+**CNN-B** (perfeita no teste in-distribution):
+
+|  | Predito: limpo | Predito: objeto |
+|---|---|---|
+| **Real: limpo** | 300 (TN) | 0 (FP) |
+| **Real: objeto** | 0 (FN) | 300 (TP) |
+
+P/R/F1 = 1.000 em ambas as classes.
+
+**CNN-A** (acurácia 0.997) — os únicos 2 erros do teste:
 
 |  | Predito: limpo | Predito: objeto |
 |---|---|---|
 | **Real: limpo** | 298 (TN) | 2 (FP) |
 | **Real: objeto** | 0 (FN) | 300 (TP) |
 
-`classification_report` (CNN-B):
-
-| Classe | Precision | Recall | F1 | Suporte |
-|---|---|---|---|---|
-| `limpo` | 1.000 | 0.993 | 0.997 | 300 |
-| `objeto` | 0.993 | 1.000 | 0.997 | 300 |
-| **accuracy** | | | **0.997** | 600 |
-
-(Referência CNN-A: acurácia 0.995; `limpo` P=0.997 R=0.993, `objeto` P=0.993 R=0.997.)
+`limpo` P=1.000 R=0.993; `objeto` P=0.993 R=1.000.
 
 ### 4.3 Robustez sob deslocamento de distribuição (OOD) — **onde a CNN-B vence**
 Avaliamos os modelos num conjunto OOD mais difícil (mais rastros, objeto mais fraco/menor, mais
 ruído — célula 12b), 1000 frames:
 
-| Modelo | OOD moderado |
-|---|---|
-| CNN-A | **0.688** |
-| CNN-B | **0.902** |
+| Modelo | OOD moderado | Recall `objeto` (OOD) |
+|---|---|---|
+| CNN-A | **0.751** | 0.506 |
+| CNN-B | **0.830** | 0.662 |
 
-**Interpretação:** in-distribution as duas redes saturam (0.995–0.997), pois a tarefa é bem-posta —
-ambas cumprem o edital, mas não há diferença prática ali. A vantagem real da CNN-B aparece **sob
-shift**: a regularização (BatchNorm + Dropout + L2 + augmentation) faz a CNN-B **generalizar muito
-melhor** (0.902) que a CNN-A (0.688), que sem regularização decora a distribuição de treino e cai —
-um gap de **+0.214** a favor da CNN-B. No detalhe do OOD, a CNN-A despenca no **recall de `objeto`**
-(0.382: deixa de detectar 62% dos objetos mais fracos), enquanto a CNN-B mantém recall 0.828.
+**Interpretação:** in-distribution as duas redes saturam (0.997–1.000), pois a tarefa é bem-posta —
+ambas cumprem o edital, mas não há diferença prática ali. A vantagem da CNN-B aparece **sob shift**:
+a regularização (BatchNorm + Dropout + L2 + augmentation) a faz **generalizar melhor** (0.830) que a
+CNN-A (0.751) — um gap de **+0.079** a favor da CNN-B. O mecanismo fica visível no **recall de
+`objeto`**: sob shift ambas passam a perder objetos fracos, mas a CNN-A despenca para 0.506 (deixa
+passar ~49%) enquanto a CNN-B segura em 0.662. É a evidência de que a regularização dá robustez —
+não capturável na métrica in-distribution, onde ambas marcam ~1.0.
 
 ### 4.4 Análise de erro
-A CNN-B erra **apenas 2 dos 600 frames de teste**, e ambos são **falsos positivos** (frames `limpo`
-classificados como `objeto`); ela não perde nenhum objeto real (recall `objeto` = 1.000). Padrão
-coerente com a natureza do problema: o erro residual é "ver objeto onde não há" — flutuações de
-ruído ou picos de estrela que se parecem com uma fonte pontual compacta — e não o contrário.
+**In-distribution:** a CNN-B acerta os 600 frames (0 erros). A CNN-A erra **apenas 2**, ambos
+**falsos positivos** (frames `limpo` vistos como `objeto`); nenhuma das duas perde objeto real
+(recall `objeto` = 1.000). O erro residual é "ver objeto onde não há" — flutuações de ruído ou picos
+de estrela parecidos com uma fonte pontual compacta. **Sob shift (OOD)** o erro inverte de natureza:
+o problema passa a ser **perder objetos fracos** (falsos negativos), e é aí que a CNN-A se degrada
+muito mais que a CNN-B (recall 0.506 vs 0.662).
 
 ---
 
 ## 5. Validação em dado real e o limite físico
 
 ### 5.1 Sonda de domain shift (modelo sintético → real)
-Aplicar a CNN-B (treinada no sintético) aos frames reais do SpotGEO dá acurácia **baixa (~0.50)**.
+Aplicar a CNN-B (treinada no sintético) aos 24 frames reais do SpotGEO dá acurácia **baixa (~0.50)**.
 **Isto não é bug** — é *domain shift*: o sintético tem objetos salientes, mas o objeto real tem
 **SNR ~1** num frame único (medimos: pico ≈ 1–2 desvios acima do fundo), quase indistinguível de
-uma flutuação de ruído.
-
-### 5.2 Bônus — treinar NO dado real (sem domain shift)
-A forma correta de "fazer funcionar no real" é **treinar no real**. Montamos um classificador de
-frame a partir de `train/` + `train_anno.json` (`label = num_objects>0`), com **split por
-sequência** (928 sequências treino / 233 teste — frames da mesma sequência são quase idênticos, split
-por frame vazaria), balanceado em 50/50 (1625 `limpo` + 1625 `objeto`):
-
-- **Acurácia = 0.698** no teste (656 frames), contra baseline aleatório balanceado = 0.50.
-
-`classification_report` (treino no real):
-
-| Classe | Precision | Recall | F1 | Suporte |
-|---|---|---|---|---|
-| `limpo` | 0.649 | 0.831 | 0.729 | 320 |
-| `objeto` | 0.780 | 0.571 | 0.660 | 336 |
-| **accuracy** | | | **0.698** | 656 |
-
-Matriz de confusão `[[266, 54], [144, 192]]` (linhas=verdade, colunas=predito). O modelo **extrai
-sinal real** (0.698 > 0.50), mas fica **longe dos 88%** — e isso é **esperado**: num frame único o
-objeto tem SNR~1. Note o **recall baixo de `objeto` (0.571)**: a rede deixa passar ~43% dos objetos
-fracos, exatamente o sintoma do limite single-frame discutido em §7.
+uma flutuação de ruído. É a mesma fronteira que aparece no OOD-extremo do sintético (objeto ≈ ruído ⇒
+ambas as redes caem para ~0.50). A demonstração honesta na própria app deixa isso explícito: frames
+reais tendem a `limpo`, e o motivo está documentado aqui.
 
 ---
 
@@ -199,9 +191,13 @@ Esse caminho — sintoma → causa raiz → correção verificada — é o núcl
 
 ## 7. Limitações
 
-- **Classificação single-frame no real satura em ~0.70.** O objeto real tem SNR~1; num frame
-  isolado é quase indistinguível do ruído. O mesmo limite aparece no teste OOD-extremo do sintético
-  (objeto ≈ ruído ⇒ ambas as redes caem para ~0.50). É uma **fronteira física**, não de implementação.
+- **Classificação single-frame no real é uma fronteira física.** O objeto real tem SNR~1; num frame
+  isolado é quase indistinguível do ruído — por isso o modelo sintético cai para ~0.50 nos frames
+  reais (§5.1). O mesmo limite aparece no teste OOD-extremo do sintético (objeto ≈ ruído ⇒ ambas as
+  redes caem para ~0.50). Não é falha de implementação.
+- **A tarefa in-distribution é saturável.** As classes sintéticas são separáveis, então ambas as
+  redes marcam ~1.0 no teste — o que limita o quanto a métrica in-distribution distingue arquiteturas
+  (a diferença real só aparece sob deslocamento de distribuição, §4.3).
 - **O sinal discriminante do SpotGEO é temporal.** O objeto é um ponto que se **desloca em linha
   reta** ao longo dos 5 frames da sequência. Abordagens de alta acurácia no SpotGEO usam a sequência
   inteira (diferença entre frames, *stacking*, detecção de trilha) — informação que um classificador
@@ -217,16 +213,17 @@ frames consecutivos) para capturar o movimento, que é onde está o sinal real.
 ## 8. Conclusão
 
 Duas CNNs implementadas do zero classificam frames de telescópio entre `limpo` e `objeto presente`,
-**superando o limiar de 88% do edital com folga** no conjunto de teste (CNN-A = 0.995, CNN-B = 0.997).
-A CNN-B, com BatchNorm, Dropout, L2 e GlobalMaxPooling, **não supera a CNN-A in-distribution** (ambas
-saturam numa tarefa bem-posta), mas **generaliza muito melhor sob deslocamento de distribuição** —
-demonstrando o valor da regularização.
+**superando o limiar de 88% do edital com folga** no conjunto de teste (CNN-A = 0.997, CNN-B = 1.000).
+O `1.000` da CNN-B é **saturação da tarefa** (bem-posta), não overfit (treino, validação e teste
+coincidem em ~1.0). Por isso a comparação decisiva é **sob deslocamento de distribuição**: a CNN-B
+(BatchNorm + Dropout + L2 + GlobalMaxPooling) generaliza melhor (OOD 0.830) que a CNN-A (0.751) —
+demonstrando o valor da regularização exatamente onde a métrica in-distribution não distingue.
 
-Além do exigido, validamos o pipeline em dado **real do SpotGEO/ESA**: o modelo sintético não
-transfere (domain shift), e um classificador treinado no real atinge **0.698** single-frame. Mostramos,
-com medição, que esse teto é uma **limitação física** (SNR~1) cujo sinal discriminante é **temporal**.
-O diagnóstico que separou "tarefa mal-posta + colapso de treino" de "domain shift real" é, em si, o
-principal aprendizado de engenharia experimental do trabalho.
+Validamos ainda o pipeline em dado **real do SpotGEO/ESA**: o modelo sintético não transfere
+(*domain shift*, §5.1). Mostramos, com medição, que esse teto é uma **limitação física** (SNR~1) cujo
+sinal discriminante é **temporal** (movimento ao longo dos 5 frames). O diagnóstico que separou
+"tarefa mal-posta + colapso de treino" de "domain shift real" é, em si, o principal aprendizado de
+engenharia experimental do trabalho.
 
 ---
 
@@ -234,12 +231,12 @@ principal aprendizado de engenharia experimental do trabalho.
 
 **Notebook:** `acv_debris_detection_keras.ipynb`
 1. (Colab) `Runtime → Change runtime type → T4 GPU`, depois `Runtime → Run all`.
-2. Células 1–11: gera dado sintético, treina CNN-A e CNN-B, avalia (acurácia, matriz de confusão,
+2. A primeira célula (setup) baixa `spotgeo_real/` do GitHub se o runtime não o tiver.
+3. Seções 1–11: gera dado sintético, treina CNN-A e CNN-B, avalia (acurácia, matriz de confusão,
    análise de erro).
-3. Célula 12: sonda de domain shift nos frames reais de `spotgeo_real/`.
-4. Célula 12b: teste OOD (robustez A vs B).
-5. Célula 13: salva `cnn_b_debris.keras` + `meta.txt`.
-6. **Seção 17 (bônus):** treina no real — requer `train/` e `train_anno.json` no runtime.
+4. Seção 12: sonda de domain shift nos frames reais de `spotgeo_real/`.
+5. Seção 12b: teste OOD (robustez A vs B).
+6. Seção 13: salva `cnn_b_debris.keras` + `meta.txt`.
 
 **Demo:** `app.py` (Streamlit) carrega `cnn_b_debris.keras` e classifica um frame enviado.
 ```
