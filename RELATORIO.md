@@ -9,9 +9,17 @@
 
 ## 1. Contexto e problema
 
+**O problema de fundo.** A órbita da Terra abriga **mais de 6.000 satélites ativos** e **mais de
+100.000 objetos rastreados** (satélites mortos, estágios de foguete, fragmentos de colisões), todos a
+~28.000 km/h. Cada colisão gera centenas de novos fragmentos — a *síndrome de Kessler*, uma reação em
+cadeia que pode inutilizar faixas orbitais por décadas. Gerir esse risco exige, antes de tudo, **saber
+onde os objetos estão**: é o domínio do *Space Situational Awareness* (SSA). Detectar objetos a partir
+de imagens de telescópio é a **porta de entrada** desse pipeline — sem detecção não há rastreio, sem
+rastreio não há previsão de risco nem resposta.
+
 A órbita geoestacionária (GEO, ~36.000 km) está cada vez mais povoada de satélites ativos e
 **detritos** (estágios de foguete, satélites inertes, fragmentos de colisões). Detectá-los a
-partir de imagens de telescópio terrestre é um problema real de *Space Situational Awareness* —
+partir de imagens de telescópio terrestre é um problema real de SSA —
 é exatamente o cenário do desafio **SpotGEO/ESA**.
 
 Neste trabalho tratamos a tarefa como **classificação binária de imagens** (o que o edital pede —
