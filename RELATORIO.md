@@ -2,7 +2,7 @@
 ### ACV — Applied Computer Vision · Global Solution 2026/1 (Indústria Espacial)
 
 > **Integrantes:** Pedro Farath — RM98608 · Lucca Vilaça — RM551538 · João Victor — RM550453 · Juliana Maita — RM99224 · Luana Cabezaolias — RM99320
-> **Repositório:** [PREENCHER: link do GitHub público]
+> **Repositório:** https://github.com/phfarath/GS-Applied_Vision
 > **Vídeo (≤3 min):** [PREENCHER: link do YouTube]
 
 ---
@@ -198,7 +198,7 @@ Esse caminho — sintoma → causa raiz → correção verificada — é o núcl
 
 ## 7. Limitações
 
-- **Classificação single-frame no real satura em ~0.64.** O objeto real tem SNR~1; num frame
+- **Classificação single-frame no real satura em ~0.70.** O objeto real tem SNR~1; num frame
   isolado é quase indistinguível do ruído. O mesmo limite aparece no teste OOD-extremo do sintético
   (objeto ≈ ruído ⇒ ambas as redes caem para ~0.50). É uma **fronteira física**, não de implementação.
 - **O sinal discriminante do SpotGEO é temporal.** O objeto é um ponto que se **desloca em linha
