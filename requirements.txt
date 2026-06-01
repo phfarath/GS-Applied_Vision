@@ -1,7 +1,11 @@
-tensorflow>=2.10
-streamlit>=1.20
+# Runtime da demo (app.py) — tensorflow-cpu é bem mais leve que tensorflow
+# (sem libs CUDA), o que importa no limite de RAM/build do Streamlit Community Cloud.
+streamlit>=1.30
+tensorflow-cpu>=2.16
 pillow>=9.0
 numpy>=1.23
+
+# Usadas apenas pelo notebook (treino/avaliação), não pelo app:
 scikit-learn>=1.1
 scipy>=1.9
 matplotlib>=3.5
