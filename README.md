@@ -4,6 +4,8 @@ Classificação binária de frames de telescópio (`limpo` vs. `objeto presente`
 implementadas do zero** em `tensorflow.keras`, no contexto do desafio **SpotGEO/ESA** de *Space
 Situational Awareness*.
 
+**Demo no ar:** https://gs-acv-4esr.streamlit.app (clique em "Gerar exemplo COM objeto" para ver a CNN classificando).
+
 **Por que importa.** A órbita da Terra tem **+100.000 objetos rastreados** (satélites mortos, estágios
 de foguete, fragmentos) a ~28.000 km/h; cada colisão gera centenas de novos detritos — a *síndrome de
 Kessler*, que pode inutilizar faixas orbitais por décadas. Gerir esse risco começa por **detectar onde

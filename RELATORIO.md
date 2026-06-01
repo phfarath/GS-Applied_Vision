@@ -3,6 +3,7 @@
 
 > **Integrantes:** Pedro Farath — RM98608 · Lucca Vilaça — RM551538 · João Victor — RM550453 · Juliana Maita — RM99224 · Luana Cabezaolias — RM99320
 > **Repositório:** https://github.com/phfarath/GS-Applied_Vision
+> **Demo (Streamlit Cloud):** https://gs-acv-4esr.streamlit.app
 > **Vídeo (≤3 min):** [PREENCHER: link do YouTube]
 
 ---
