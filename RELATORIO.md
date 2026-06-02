@@ -146,6 +146,24 @@ CNN-A (0.751) — um gap de **+0.079** a favor da CNN-B. O mecanismo fica visív
 passar ~49%) enquanto a CNN-B segura em 0.662. É a evidência de que a regularização dá robustez —
 não capturável na métrica in-distribution, onde ambas marcam ~1.0.
 
+**Experimento de calibração (por que a diferença não aparece in-distribution).** Para checar se o
+`1.000` da CNN-B era saturação da tarefa — e não a CNN-B sendo intrinsecamente superior — variamos a
+dificuldade do gerador (força do objeto, ruído e nº de rastros) e re-treinamos as duas redes do zero:
+
+| Dificuldade (pico do objeto) | CNN-A | CNN-B |
+|---|---|---|
+| Fácil/atual (0.30–0.90) | 0.997 | 1.000 |
+| Intermediária (0.22–0.65) | 0.992 | 0.992 |
+| Difícil (0.12–0.45) | 0.968 | **0.495** (colapso) |
+
+A tarefa transita direto de *"ambas saturam"* para *"a CNN-B colapsa"* — **nunca** existe um regime
+in-distribution onde a CNN-B vença a CNN-A. Com objeto muito fraco, o pico não se destaca do ruído
+após o `GlobalMaxPooling` e o treino da CNN-B colapsa para a classe majoritária (o mesmo fenômeno do
+§6). Conclusão verificada: **a vantagem da CNN-B é especificamente de generalização sob deslocamento
+de distribuição (regularização), não de capacidade in-distribution** — por isso ela só se manifesta
+no OOD. O `1.000` é, portanto, saturação de uma tarefa bem-posta, e a comparação justa entre as
+arquiteturas é a do regime OOD.
+
 ### 4.4 Análise de erro
 **In-distribution:** a CNN-B acerta os 600 frames (0 erros). A CNN-A erra **apenas 2**, ambos
 **falsos positivos** (frames `limpo` vistos como `objeto`); nenhuma das duas perde objeto real
