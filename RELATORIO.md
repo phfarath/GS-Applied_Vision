@@ -255,7 +255,7 @@ engenharia experimental do trabalho.
 
 **Demo:** `app.py` (Streamlit) carrega `cnn_b_debris.keras` e classifica um frame enviado.
 ```
-pip install -r requirements.txt   # tensorflow, streamlit, pillow, numpy
+pip install -r requirements.txt   # tensorflow-cpu, streamlit, pillow, numpy
 streamlit run app.py
 ```
 

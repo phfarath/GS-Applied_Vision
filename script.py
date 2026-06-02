@@ -1,8 +1,10 @@
-# RODE NO SEU PC (onde esta o dataset extraido do SpotGEO)
+# Procedência dos 24 frames reais em spotgeo_real/ (sonda de domain shift, §5.1 do RELATORIO).
+# Estes IDs (sequência, frame) foram extraídos do conjunto train/ oficial do desafio SpotGEO/ESA
+# (https://kelvins.esa.int/spot-the-geo-satellites/). Rode localmente onde o dataset estiver baixado.
 import os, shutil, glob
 
-TRAIN_DIR = r"/Volumes/SSD/phfarath/Downloads/spotGEO/train"   # <-- ajuste para a sua pasta train/
-OUT = "spotgeo_real"                            # pasta de saida (sera criada)
+TRAIN_DIR = "train"          # <-- pasta train/ do dataset SpotGEO (ajuste se estiver noutro caminho)
+OUT = "spotgeo_real"         # pasta de saida (sera criada)
 
 SEL = {
  "obj":   [(418,4),(1238,2),(179,4),(509,4),(837,4),(90,4),(164,4),(1271,3),(237,2),(773,5),(795,2),(74,5)],
