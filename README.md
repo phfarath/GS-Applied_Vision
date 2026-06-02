@@ -20,14 +20,14 @@ por satélite depende de uma órbita segura).
 
 | Métrica | CNN-A (baseline) | CNN-B (melhorada) |
 |---|---|---|
-| Acurácia teste (in-distribution) | **0.997** | **1.000** |
-| Generalização (OOD moderado) | 0.751 | **0.830** |
+| Acurácia teste (in-distribution) | **0.995** | **0.997** |
+| Generalização (OOD moderado) | 0.640 | **0.778** |
 
-- Ambas superam o limiar de 88% do edital com folga.
-- O `1.000` da CNN-B é **saturação da tarefa** (classes sintéticas separáveis), **não overfit**
-  (treino, validação e teste coincidem em ~1.0). Por isso a comparação decisiva é o **OOD**.
+- Ambas superam o limiar de 88% do edital com folga e **saturam** a tarefa in-distribution (~0.99,
+  classes sintéticas separáveis) — não é overfit (treino ≈ validação ≈ teste). Um experimento de
+  calibração confirma que a diferença A vs B não existe nesse regime.
 - A CNN-B (BatchNorm + Dropout + L2 + GlobalMaxPooling) **generaliza melhor sob deslocamento de
-  distribuição** (0.830 vs 0.751) — é onde a regularização se prova; in-distribution ambas saturam.
+  distribuição** (0.778 vs 0.640, gap +0.138) — é onde a regularização se prova.
 - **Validação no real (`spotgeo_real/`):** o modelo sintético cai para ~0.50 nos frames reais
   (*domain shift*, SNR~1) — documentado como limitação física, não bug.
 

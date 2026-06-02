@@ -96,38 +96,35 @@ foi validada empiricamente (ver §6).
 
 | Modelo | Acurácia (teste sintético) | Atende edital (≥88%)? |
 |---|---|---|
-| CNN-A | **0.997** | ✅ |
-| CNN-B | **1.000** | ✅ |
+| CNN-A | **0.995** | ✅ |
+| CNN-B | **0.997** | ✅ |
 
-Ambas superam o limiar de 88% com folga.
-
-> **Sobre o 1.000 da CNN-B (não é overfit):** o treino mostra `train_acc ≈ val_acc ≈ test_acc ≈ 1.0`
-> com `val_loss` baixa e **estável** (sem divergência treino↔validação). Overfit teria o oposto —
-> `val_loss` subindo e teste abaixo do treino. O que ocorre é **saturação**: a tarefa
-> in-distribution é bem-posta (classes sintéticas separáveis), então as duas redes a resolvem quase
-> perfeitamente. Por isso a comparação que **importa** não é a in-distribution (ambas saturam), e sim
-> a robustez sob deslocamento de distribuição (§4.3), onde as redes se separam de verdade.
+Ambas superam o limiar de 88% com folga, e ambas **saturam** a tarefa in-distribution (~0.99): ela é
+bem-posta (classes sintéticas separáveis), então as duas redes a resolvem quase perfeitamente — não é
+overfit (`train_acc ≈ val_acc ≈ test_acc`, com `val_loss` baixa e estável). Por isso a diferença entre
+as arquiteturas **não aparece aqui**; a comparação que importa é a robustez sob deslocamento de
+distribuição (§4.3).
 
 ### 4.2 Matriz de confusão
 Conjunto de teste: 600 frames (300 `limpo` + 300 `objeto`).
 
-**CNN-B** (perfeita no teste in-distribution):
+**CNN-B** (acurácia 0.997) — 2 erros, ambos **falsos negativos** (objetos vistos como limpo):
 
 |  | Predito: limpo | Predito: objeto |
 |---|---|---|
 | **Real: limpo** | 300 (TN) | 0 (FP) |
-| **Real: objeto** | 0 (FN) | 300 (TP) |
+| **Real: objeto** | 2 (FN) | 298 (TP) |
 
-P/R/F1 = 1.000 em ambas as classes.
+`limpo` P=0.993 R=1.000; `objeto` P=1.000 R=0.993.
 
-**CNN-A** (acurácia 0.997) — os únicos 2 erros do teste:
+**CNN-A** (acurácia 0.995) — 3 erros (2 falsos positivos + 1 falso negativo):
 
 |  | Predito: limpo | Predito: objeto |
 |---|---|---|
 | **Real: limpo** | 298 (TN) | 2 (FP) |
-| **Real: objeto** | 0 (FN) | 300 (TP) |
+| **Real: objeto** | 1 (FN) | 299 (TP) |
 
-`limpo` P=1.000 R=0.993; `objeto` P=0.993 R=1.000.
+`limpo` P=0.997 R=0.993; `objeto` P=0.993 R=0.997.
 
 ### 4.3 Robustez sob deslocamento de distribuição (OOD) — **onde a CNN-B vence**
 Avaliamos os modelos num conjunto OOD mais difícil (mais rastros, objeto mais fraco/menor, mais
@@ -135,24 +132,24 @@ ruído — célula 12b), 1000 frames:
 
 | Modelo | OOD moderado | Recall `objeto` (OOD) |
 |---|---|---|
-| CNN-A | **0.751** | 0.506 |
-| CNN-B | **0.830** | 0.662 |
+| CNN-A | **0.640** | 0.282 |
+| CNN-B | **0.778** | 0.564 |
 
-**Interpretação:** in-distribution as duas redes saturam (0.997–1.000), pois a tarefa é bem-posta —
+**Interpretação:** in-distribution as duas redes saturam (0.995–0.997), pois a tarefa é bem-posta —
 ambas cumprem o edital, mas não há diferença prática ali. A vantagem da CNN-B aparece **sob shift**:
-a regularização (BatchNorm + Dropout + L2 + augmentation) a faz **generalizar melhor** (0.830) que a
-CNN-A (0.751) — um gap de **+0.079** a favor da CNN-B. O mecanismo fica visível no **recall de
-`objeto`**: sob shift ambas passam a perder objetos fracos, mas a CNN-A despenca para 0.506 (deixa
-passar ~49%) enquanto a CNN-B segura em 0.662. É a evidência de que a regularização dá robustez —
-não capturável na métrica in-distribution, onde ambas marcam ~1.0.
+a regularização (BatchNorm + Dropout + L2 + augmentation) a faz **generalizar melhor** (0.778) que a
+CNN-A (0.640) — um gap de **+0.138** a favor da CNN-B. O mecanismo fica visível no **recall de
+`objeto`**: sob shift ambas passam a perder objetos fracos, mas a CNN-A despenca para 0.282 (deixa
+passar ~72%) enquanto a CNN-B segura em 0.564. É a evidência de que a regularização dá robustez —
+não capturável na métrica in-distribution, onde ambas marcam ~0.99.
 
 **Experimento de calibração (por que a diferença não aparece in-distribution).** Para checar se o
-`1.000` da CNN-B era saturação da tarefa — e não a CNN-B sendo intrinsecamente superior — variamos a
-dificuldade do gerador (força do objeto, ruído e nº de rastros) e re-treinamos as duas redes do zero:
+~0.99 das duas redes era saturação da tarefa — e não a CNN-B sendo intrinsecamente superior —
+variamos a dificuldade do gerador (força do objeto, ruído e nº de rastros) e re-treinamos do zero:
 
 | Dificuldade (pico do objeto) | CNN-A | CNN-B |
 |---|---|---|
-| Fácil/atual (0.30–0.90) | 0.997 | 1.000 |
+| Fácil/atual (0.30–0.90) | 0.995 | 0.997 |
 | Intermediária (0.22–0.65) | 0.992 | 0.992 |
 | Difícil (0.12–0.45) | 0.968 | **0.495** (colapso) |
 
@@ -161,16 +158,15 @@ in-distribution onde a CNN-B vença a CNN-A. Com objeto muito fraco, o pico não
 após o `GlobalMaxPooling` e o treino da CNN-B colapsa para a classe majoritária (o mesmo fenômeno do
 §6). Conclusão verificada: **a vantagem da CNN-B é especificamente de generalização sob deslocamento
 de distribuição (regularização), não de capacidade in-distribution** — por isso ela só se manifesta
-no OOD. O `1.000` é, portanto, saturação de uma tarefa bem-posta, e a comparação justa entre as
-arquiteturas é a do regime OOD.
+no OOD, e a comparação justa entre as arquiteturas é a do regime OOD.
 
 ### 4.4 Análise de erro
-**In-distribution:** a CNN-B acerta os 600 frames (0 erros). A CNN-A erra **apenas 2**, ambos
-**falsos positivos** (frames `limpo` vistos como `objeto`); nenhuma das duas perde objeto real
-(recall `objeto` = 1.000). O erro residual é "ver objeto onde não há" — flutuações de ruído ou picos
-de estrela parecidos com uma fonte pontual compacta. **Sob shift (OOD)** o erro inverte de natureza:
-o problema passa a ser **perder objetos fracos** (falsos negativos), e é aí que a CNN-A se degrada
-muito mais que a CNN-B (recall 0.506 vs 0.662).
+**In-distribution:** as duas redes erram pouquíssimo — CNN-B 2 erros, CNN-A 3, todos em frames
+fronteiriços (objeto de pico baixo perto de uma estrela, ou flutuação de ruído parecida com uma fonte
+pontual). **Sob shift (OOD)** o erro muda de natureza e de escala: o problema passa a ser **perder
+objetos fracos** (falsos negativos), e é aí que a CNN-A se degrada muito mais que a CNN-B — recall de
+`objeto` **0.282 (CNN-A) vs 0.564 (CNN-B)**. Ou seja, sob distribuição deslocada a CNN-A deixa passar
+~72% dos objetos, contra ~44% da CNN-B: a regularização é o que sustenta a detecção.
 
 ---
 
@@ -231,11 +227,12 @@ frames consecutivos) para capturar o movimento, que é onde está o sinal real.
 ## 8. Conclusão
 
 Duas CNNs implementadas do zero classificam frames de telescópio entre `limpo` e `objeto presente`,
-**superando o limiar de 88% do edital com folga** no conjunto de teste (CNN-A = 0.997, CNN-B = 1.000).
-O `1.000` da CNN-B é **saturação da tarefa** (bem-posta), não overfit (treino, validação e teste
-coincidem em ~1.0). Por isso a comparação decisiva é **sob deslocamento de distribuição**: a CNN-B
-(BatchNorm + Dropout + L2 + GlobalMaxPooling) generaliza melhor (OOD 0.830) que a CNN-A (0.751) —
-demonstrando o valor da regularização exatamente onde a métrica in-distribution não distingue.
+**superando o limiar de 88% do edital com folga** no conjunto de teste (CNN-A = 0.995, CNN-B = 0.997).
+Ambas **saturam** a tarefa in-distribution (~0.99) — ela é bem-posta —, e um experimento de calibração
+confirma que a diferença entre as arquiteturas não existe nesse regime. Por isso a comparação decisiva
+é **sob deslocamento de distribuição**: a CNN-B (BatchNorm + Dropout + L2 + GlobalMaxPooling) generaliza
+melhor (OOD 0.778) que a CNN-A (0.640) — um gap de +0.138, demonstrando o valor da regularização
+exatamente onde a métrica in-distribution não distingue.
 
 Validamos ainda o pipeline em dado **real do SpotGEO/ESA**: o modelo sintético não transfere
 (*domain shift*, §5.1). Mostramos, com medição, que esse teto é uma **limitação física** (SNR~1) cujo
