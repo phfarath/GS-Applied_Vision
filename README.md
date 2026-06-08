@@ -1,5 +1,7 @@
 # GS Applied Computer Vision — Detecção de Detritos Espaciais (SpotGEO)
 
+**Integrantes:** Pedro Farath — RM98608 · Lucca Vilaça — RM551538 · João Victor — RM550453 · Juliana Maita — RM99224 · Luana Cabezaolias — RM99320
+
 Classificação binária de frames de telescópio (`limpo` vs. `objeto presente`) com **duas CNNs
 implementadas do zero** em `tensorflow.keras`, no contexto do desafio **SpotGEO/ESA** de *Space
 Situational Awareness*.
@@ -38,6 +40,7 @@ acv_debris_detection_keras.ipynb   # notebook principal (2 CNNs do zero, avalia�
 RELATORIO.md                       # relatório completo
 app.py                             # demo Streamlit (carrega cnn_b_debris.keras)
 cnn_b_debris.keras                 # CNN-B treinada (sintético) — pronta para a demo
+architecture.txt                   # arquitetura (model.summary) das duas CNNs
 meta.txt                           # normalização da demo: MEAN,STD,SIZE
 requirements.txt                   # tensorflow-cpu, streamlit, pillow, numpy
 script.py                          # utilitário que gerou spotgeo_real/ a partir de train/
